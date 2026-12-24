@@ -1,5 +1,7 @@
 import puppeteer from "puppeteer-core";
 
+// Run against the published page from GitHub Actions (see .github/workflows/verify.yml).
+
 const URL = "https://kauanvilela2011-svg.github.io/loras-mobile-dog-grooming/";
 const chromePath = process.env.CHROME_PATH || "/usr/bin/google-chrome";
 
