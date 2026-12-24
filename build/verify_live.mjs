@@ -138,13 +138,14 @@ try {
     { timeout: 45000 }
   );
   await sleep(2200);
-  const mobileState = await mobile.evaluate(() => {
+  const mobileState = await mobile.evaluate(async () => {
     const v = document.getElementById("heroVideo");
-    const nav = performance.getEntriesByType("navigation")[0];
+    const header = document.getElementById("nav");
+    const navEntry = performance.getEntriesByType("navigation")[0];
     const videoEntry = performance
       .getEntriesByType("resource")
       .find((entry) => entry.name.includes("hero-720.mp4"));
-    return {
+    const state = {
       video: {
         currentSrc: v.currentSrc,
         width: v.videoWidth,
@@ -157,15 +158,37 @@ try {
       },
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
-      navigation: nav
+      brandSubDisplay: getComputedStyle(document.querySelector(".brand__sub")).display,
+      navigation: navEntry
         ? {
-            domContentLoaded: Math.round(nav.domContentLoadedEventEnd),
-            load: Math.round(nav.loadEventEnd),
-            transferKB: Math.round(nav.transferSize / 1024),
+            domContentLoaded: Math.round(navEntry.domContentLoadedEventEnd),
+            load: Math.round(navEntry.loadEventEnd),
+            transferKB: Math.round(navEntry.transferSize / 1024),
           }
         : null,
       videoTransferKB: videoEntry ? Math.round(videoEntry.transferSize / 1024) : null,
     };
+
+    document.documentElement.style.scrollBehavior = "auto";
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    window.scrollTo({ top: 1200, behavior: "instant" });
+    window.dispatchEvent(new Event("scroll"));
+    await pause(650);
+    state.navHiddenAfterDown = header.classList.contains("is-hidden");
+
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    window.dispatchEvent(new Event("scroll"));
+    await pause(650);
+    state.navHiddenAtFooter = header.classList.contains("is-hidden");
+    state.footerTopClear = document.querySelector(".foot").getBoundingClientRect().top < window.innerHeight;
+
+    window.scrollTo({ top: document.documentElement.scrollHeight - 900, behavior: "instant" });
+    window.dispatchEvent(new Event("scroll"));
+    await pause(650);
+    state.navShownAfterUp = !header.classList.contains("is-hidden");
+
+    return state;
   });
 
   if (mobileState.video.width !== 1280 || mobileState.video.height !== 720) {
@@ -176,6 +199,10 @@ try {
   }
   if (mobileState.video.paused) throw new Error("Mobile hero film did not autoplay");
   if (mobileState.scrollWidth > mobileState.innerWidth + 1) throw new Error("Mobile page has horizontal overflow");
+  if (mobileState.brandSubDisplay === "none") throw new Error("Mobile header hides the business descriptor");
+  if (!mobileState.navHiddenAfterDown) throw new Error("Mobile header did not step out of the way on scroll down");
+  if (!mobileState.navHiddenAtFooter) throw new Error("Mobile header still covers the footer at the bottom");
+  if (!mobileState.navShownAfterUp) throw new Error("Mobile header did not return on scroll up");
   results.mobile = mobileState;
 
   console.log(JSON.stringify(results, null, 2));
