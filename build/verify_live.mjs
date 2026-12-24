@@ -105,7 +105,10 @@ try {
   if (desktopState.video.paused) throw new Error("Desktop hero film did not autoplay");
   if (desktopState.video.currentTime < 0.5) throw new Error("Desktop hero film currentTime did not advance");
   if (!desktopState.video.loop || !desktopState.video.muted) throw new Error("Desktop hero film is not muted + looping");
-  if (desktopState.mediaTransform === "translate3d(0px, 0px, 0px)") {
+  if (
+    desktopState.afterScroll.mediaTransform === desktopState.mediaTransform ||
+    desktopState.afterScroll.mediaTransform === "translate3d(0px, 0px, 0px)"
+  ) {
     throw new Error("Hero parallax transform did not move on scroll");
   }
   if (desktopState.links.tel < 1 || desktopState.links.maps < 1) throw new Error("Phone or maps link missing");
