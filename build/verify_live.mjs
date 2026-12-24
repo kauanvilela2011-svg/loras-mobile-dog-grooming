@@ -54,9 +54,10 @@ try {
       bubblesTransform: bubbles.style.transform,
     };
 
-    window.scrollTo(0, 720);
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo({ top: 720, behavior: "instant" });
     window.dispatchEvent(new Event("scroll"));
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 900));
 
     const nav = performance.getEntriesByType("navigation")[0];
     const videoEntry = performance
@@ -95,6 +96,8 @@ try {
       mobileVariantLoadedOnDesktop: aboutEntry ? true : false,
     };
   });
+
+  console.log("desktop state", JSON.stringify(desktopState, null, 2));
 
   if (desktopState.video.width !== 1920 || desktopState.video.height !== 1080) {
     throw new Error(`Desktop hero is ${desktopState.video.width}x${desktopState.video.height}, expected 1920x1080`);
