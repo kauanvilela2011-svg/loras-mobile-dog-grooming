@@ -19,7 +19,7 @@ Static HTML, CSS and one small JavaScript file. No framework, no build step, no 
 | `og.html` | 1200×630 share card, screenshotted to `assets/og-image.png` |
 | `assets/favicon.svg` | The dog-and-sun mark, also used for the app icon |
 | `build/make_film.py` | Renders the hero film, poster and about crop |
-| `.github/workflows/deploy.yml` | Renders media, commits it back, publishes to GitHub Pages |
+| `.github/workflows/deploy.yml` | Renders media and commits it back to the source repo |
 
 ## The hero film
 
@@ -48,6 +48,8 @@ The supplied listing gave the owner, service area, services, hours, reviews, wom
 
 ## Live
 
+GitHub Pages serves the site at:
+
 https://kauanvilela2011-svg.github.io/loras-mobile-dog-grooming/
 
-GitHub Pages serves the site from the `main` branch via Actions. Every push that changes the key art or build script re-renders the film and share card, commits the generated files back to `main`, and deploys the site.
+The published copy lives in the user-site repository `kauanvilela2011-svg/kauanvilela2011-svg.github.io` under `loras-mobile-dog-grooming/`, with a small root redirect to it. The source repository keeps the build scripts and the media-render workflow; when the key art or build script changes, the workflow re-renders the film and share card and commits them back to `main`, and those files are then copied into the user-site folder for publishing.
